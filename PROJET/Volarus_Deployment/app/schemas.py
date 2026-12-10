@@ -1,6 +1,6 @@
 
 from pydantic import BaseModel, Field
-
+from datetime import date
 
 class FlightInput(BaseModel):
     Origin: str
@@ -25,3 +25,7 @@ class FlightInput(BaseModel):
 
     ArrTime_sin: float
     ArrTime_cos: float
+
+class FlightNumberInput(BaseModel):
+    flight_number: str = Field(min_length=2, max_length=15)
+

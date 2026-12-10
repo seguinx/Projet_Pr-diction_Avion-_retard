@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -7,11 +6,7 @@
     <title>Volarus | Flight Intelligence</title>
 
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: Arial, sans-serif;
@@ -31,13 +26,11 @@
             letter-spacing: 1px;
         }
 
-        .logo span {
-            color: #39b8db;
-        }
+        .logo span { color: #39b8db; }
 
         main {
             max-width: 850px;
-            margin: 65px auto;
+            margin: 55px auto;
             padding: 0 20px;
         }
 
@@ -58,29 +51,34 @@
 
         .form-card {
             background: white;
-            padding: 35px;
+            padding: 30px;
             border-radius: 14px;
             box-shadow: 0 8px 30px rgba(20, 40, 70, 0.08);
         }
 
-        .form-card h2 {
-            margin-bottom: 25px;
+        .form-card h2 { margin-bottom: 22px; }
+
+        .flight-inputs {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
 
-        .form-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
+        .flight-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        label {
-            display: block;
+        .flight-row label {
+            min-width: 65px;
             font-size: 14px;
             font-weight: bold;
-            margin-bottom: 8px;
         }
 
-        input, select {
+        .flight-row input {
+            flex: 1;
+            min-width: 0;
             width: 100%;
             padding: 13px;
             border: 1px solid #d5deea;
@@ -88,30 +86,135 @@
             font-size: 15px;
         }
 
+        .flight-row input:focus {
+            outline: none;
+            border-color: #087eaa;
+        }
+
         button {
-            width: 100%;
-            margin-top: 28px;
-            padding: 15px;
             border: none;
             border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .remove-button {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            background: #fee2e2;
+            color: #dc2626;
+            font-size: 20px;
+        }
+
+        .remove-button:hover { background: #fecaca; }
+
+        .add-button {
+            width: auto;
+            margin-top: 16px;
+            padding: 10px 15px;
+            background: #e8f4fa;
+            color: #087eaa;
+            font-size: 14px;
+        }
+
+        .add-button:hover { background: #d6edf7; }
+
+        .submit-button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 15px;
             background: #087eaa;
             color: white;
             font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
         }
 
-        button:hover {
-            background: #066487;
+        .submit-button:hover { background: #066487; }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
 
-        .result {
+        .help-text {
+            color: #8491a3;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+
+        .results-section {
             display: none;
-            margin-top: 25px;
-            padding: 20px;
+            margin-top: 28px;
+        }
+
+        .results-section h2 {
+            font-size: 19px;
+            margin-bottom: 13px;
+        }
+
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .result-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: 9px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+        }
+
+        .flight-info { min-width: 0; }
+        .flight-info strong { font-size: 15px; }
+
+        .flight-route {
+            margin-top: 5px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .flight-extra {
+            margin-top: 4px;
+            font-size: 11px;
+            color: #8491a3;
+        }
+
+        .status {
+            flex-shrink: 0;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .status-label {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .status-percent {
+            margin-top: 5px;
+            font-size: 14px;
+        }
+
+        .delayed { color: #dc2626; }
+        .delayed .status-label { background: #fee2e2; }
+
+        .on-time { color: #15803d; }
+        .on-time .status-label { background: #dcfce7; }
+
+        .error-card {
+            padding: 13px;
+            background: #fff1f2;
+            color: #b91c1c;
             border-radius: 8px;
-            background: #edf6fa;
-            line-height: 1.7;
+            font-size: 13px;
         }
 
         footer {
@@ -122,62 +225,280 @@
         }
 
         @media (max-width: 600px) {
-            .form-grid {
-                grid-template-columns: 1fr;
-            }
-
-            .intro h1 {
-                font-size: 28px;
-            }
-
-            .form-card {
-                padding: 22px;
-            }
+            .intro h1 { font-size: 28px; }
+            .form-card { padding: 20px; }
+            .result-card { padding: 11px; }
+            .flight-row label { min-width: 55px; }
+            .status-label { font-size: 10px; }
         }
     </style>
 </head>
 
 <body>
 
-    <header>
-        <div class="logo">VOLA<span>RUS</span></div>
-    </header>
+<header>
+    <div class="logo">VOLA<span>RUS</span></div>
+</header>
 
-    <main>
-        <section class="intro">
-            <h1>Flight Intelligence</h1>
-            <p>
-                Predict flight delays using artificial intelligence.
-                Get insights before your journey begins.
-            </p>
-        </section>
+<main>
+    <section class="intro">
+        <h1>Flight Intelligence</h1>
+        <p>
+            Predict flight delays using artificial intelligence.
+            Get insights before your journey begins.
+        </p>
+    </section>
 
-        <section class="form-card">
-            <h2>Flight Information</h2>
+    <section class="form-card">
+        <h2>Flight Information</h2>
 
-            <div class="form-grid">
-                <div>
-                    <label for="origin">Origin Airport</label>
-                    <input id="origin" placeholder="e.g. DFW">
-                </div>
-
-                <div>
-                    <label for="dest">Destination Airport</label>
-                    <input id="dest" placeholder="e.g. ORD">
+        <form id="flightForm">
+            <div class="flight-inputs" id="flightInputs">
+                <div class="flight-row">
+                    <label>Flight 1</label>
+                    <input
+                        type="text"
+                        placeholder="e.g. AS2223"
+                        maxlength="15"
+                        required
+                    >
                 </div>
             </div>
 
-            <button type="button" onclick="alert('Prediction form coming next!')">
-                Predict Flight Delay
+            <button type="button" class="add-button" id="addButton">
+                + Add another flight
             </button>
 
-            <div class="result" id="result"></div>
-        </section>
-    </main>
+            <p class="help-text">
+                You can analyze up to 5 flights at once.
+            </p>
 
-    <footer>
-        Volarus © 2026 — AI Flight Delay Prediction
-    </footer>
+            <button type="submit" class="submit-button" id="predictButton">
+                Predict Flight Delays
+            </button>
+        </form>
+
+        <section class="results-section" id="resultsSection">
+            <h2>Prediction Results</h2>
+            <div class="results-list" id="resultsList"></div>
+        </section>
+    </section>
+</main>
+
+<footer>
+    Volarus © 2026 — AI Flight Delay Prediction
+</footer>
+
+<script>
+    const form = document.getElementById("flightForm");
+    const flightInputs = document.getElementById("flightInputs");
+    const addButton = document.getElementById("addButton");
+    const predictButton = document.getElementById("predictButton");
+    const resultsSection = document.getElementById("resultsSection");
+    const resultsList = document.getElementById("resultsList");
+
+    // Met à jour les numéros et limite le formulaire à 5 vols.
+    function updateFlightRows() {
+        const rows = flightInputs.querySelectorAll(".flight-row");
+
+        rows.forEach((row, index) => {
+            row.querySelector("label").textContent = `Flight ${index + 1}`;
+
+            const removeButton = row.querySelector(".remove-button");
+            if (removeButton) {
+                removeButton.disabled = rows.length === 1;
+            }
+        });
+
+        addButton.disabled = rows.length >= 5;
+        addButton.textContent = rows.length >= 5
+            ? "Maximum of 5 flights reached"
+            : "+ Add another flight";
+    }
+
+    // Crée une nouvelle ligne de numéro de vol.
+    function createFlightRow() {
+        const row = document.createElement("div");
+        row.className = "flight-row";
+
+        row.innerHTML = `
+            <label></label>
+            <input
+                type="text"
+                placeholder="e.g. MQ3594"
+                maxlength="15"
+                required
+            >
+            <button
+                type="button"
+                class="remove-button"
+                aria-label="Remove flight"
+            >×</button>
+        `;
+
+        row.querySelector(".remove-button").addEventListener("click", () => {
+            row.remove();
+            updateFlightRows();
+        });
+
+        return row;
+    }
+
+    // Bouton pour ajouter un vol.
+    addButton.addEventListener("click", () => {
+        const rows = flightInputs.querySelectorAll(".flight-row");
+        if (rows.length >= 5) return;
+
+        const row = createFlightRow();
+        flightInputs.appendChild(row);
+        updateFlightRows();
+        row.querySelector("input").focus();
+    });
+
+    // Construit une carte d'erreur.
+    function showError(message) {
+        const card = document.createElement("div");
+        card.className = "error-card";
+        card.textContent = message;
+        return card;
+    }
+
+    // Construit une carte de résultat.
+    function createSuccessCard(data) {
+        const card = document.createElement("div");
+        card.className = "result-card";
+
+        const info = document.createElement("div");
+        info.className = "flight-info";
+
+        const title = document.createElement("strong");
+        title.textContent = `${data.flight} — ${data.airline || "Unknown airline"}`;
+
+        const route = document.createElement("div");
+        route.className = "flight-route";
+        route.textContent = `${data.origin} → ${data.destination}`;
+
+        const extra = document.createElement("div");
+        extra.className = "flight-extra";
+        extra.textContent =
+            `${data.distance_km} km · ${data.scheduled_duration_minutes} min`;
+
+        info.append(title, route, extra);
+
+        const delayed = Number(data.prediction) === 1;
+        const probability = (Number(data.delay_probability) * 100).toFixed(2);
+
+        const status = document.createElement("div");
+        status.className = `status ${delayed ? "delayed" : "on-time"}`;
+
+        const label = document.createElement("div");
+        label.className = "status-label";
+        label.textContent = delayed ? "EN RETARD" : "NON EN RETARD";
+
+        const percent = document.createElement("div");
+        percent.className = "status-percent";
+        percent.textContent = `${probability}%`;
+
+        status.append(label, percent);
+        card.append(info, status);
+
+        return card;
+    }
+
+    // FONCTION DE SOUMISSION : envoie chaque numéro de vol à l'API.
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const inputs = flightInputs.querySelectorAll('input[type="text"]');
+
+        const flightNumbers = Array.from(inputs).map(input =>
+            input.value.trim().replace(/\s+/g, "").toUpperCase()
+        );
+
+        if (flightNumbers.some(number => !number)) {
+            alert("Please enter a flight number in every field.");
+            return;
+        }
+
+        if (new Set(flightNumbers).size !== flightNumbers.length) {
+            alert("Please remove duplicate flight numbers.");
+            return;
+        }
+
+        predictButton.disabled = true;
+        addButton.disabled = true;
+        predictButton.textContent = "Analyzing flights...";
+
+        resultsSection.style.display = "block";
+        resultsList.replaceChildren(
+            document.createTextNode("Retrieving flight information...")
+        );
+
+        try {
+            // Les recherches sont lancées en parallèle.
+            const results = await Promise.all(
+                flightNumbers.map(async (flightNumber) => {
+                    try {
+                        const response = await fetch("/predict-by-number", {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                flight_number: flightNumber
+                            })
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+                            throw new Error(
+                                data.detail || "Prediction failed."
+                            );
+                        }
+
+                        return {
+                            success: true,
+                            data: data
+                        };
+
+                    } catch (error) {
+                        return {
+                            success: false,
+                            flightNumber: flightNumber,
+                            message: error.message
+                        };
+                    }
+                })
+            );
+
+            // Affiche chaque résultat, même si un autre vol a échoué.
+            resultsList.replaceChildren();
+
+            results.forEach(result => {
+                if (!result.success) {
+                    resultsList.appendChild(
+                        showError(`${result.flightNumber}: ${result.message}`)
+                    );
+                } else {
+                    resultsList.appendChild(createSuccessCard(result.data));
+                }
+            });
+
+        } catch (error) {
+            resultsList.replaceChildren(
+                showError(`Unexpected error: ${error.message}`)
+            );
+
+        } finally {
+            predictButton.disabled = false;
+            predictButton.textContent = "Predict Flight Delays";
+            updateFlightRows();
+        }
+    });
+
+    updateFlightRows();
+</script>
 
 </body>
 </html>
