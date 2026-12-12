@@ -28,6 +28,11 @@ app = FastAPI(
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(ENV_PATH)
 
+print("Chemin .env :", ENV_PATH)
+print("Fichier existe :", ENV_PATH.exists())
+print("RAPIDAPI_KEY chargée :", bool(os.getenv("RAPIDAPI_KEY")))
+print("RAPIDAPI_HOST chargé :", bool(os.getenv("RAPIDAPI_HOST")))
+
 API_KEY = os.getenv("RAPIDAPI_KEY")
 API_HOST = os.getenv("RAPIDAPI_HOST")
 
