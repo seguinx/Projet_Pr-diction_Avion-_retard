@@ -8,6 +8,7 @@ import os
 import joblib
 import pandas as pd
 import requests
+from datetime import timedelta
 
 from dotenv import load_dotenv
 from app.schemas import FlightInput, FlightNumberInput
@@ -176,21 +177,19 @@ def predict_flight(flight: FlightInput):
 # NOUVEL ENDPOINT : PREDICTION AVEC NUMERO DE VOL
 # --------------------------------------------------
 
+
 @app.post("/predict-by-number")
 def predict_by_number(flight: FlightNumberInput):
 
     if not API_KEY or not API_HOST:
         raise HTTPException(
             status_code=500,
-            detail="Clé RapidAPI ou Host introuvable dans le fichier .env"
+            detail="RapidAPI configuration missing."
         )
 
     flight_number = flight.flight_number.replace(" ", "").upper()
 
-    url = (
-        "https://aerodatabox.p.rapidapi.com/"
-        f"flights/number/{flight_number}"
-    )
+    url = f"https://aerodatabox.p.rapidapi.com/flights/number/{flight_number}"
 
     headers = {
         "X-RapidAPI-Key": API_KEY,
@@ -198,116 +197,109 @@ def predict_by_number(flight: FlightNumberInput):
     }
 
     try:
-        response = requests.get(
-            url,
-            headers=headers,
-            timeout=30
-        )
+        response = requests.get(url, headers=headers, timeout=30)
 
         if response.status_code == 204:
-            raise HTTPException(
-                status_code=404,
-                detail="Aucun vol trouvé pour ce numéro."
-            )
+            raise HTTPException(404, "No flight found.")
 
         response.raise_for_status()
-
         flights = response.json()
 
         if not flights:
-            raise HTTPException(
-                status_code=404,
-                detail="Aucune information disponible pour ce vol."
-            )
+            raise HTTPException(404, "No flight information available.")
 
-        # On utilise le premier résultat retourné.
         flight_data = flights[0]
 
-        departure = flight_data["departure"]
-        arrival = flight_data["arrival"]
+        departure = flight_data.get("departure") or {}
+        arrival = flight_data.get("arrival") or {}
 
-        origin = departure["airport"]["iata"]
-        destination = arrival["airport"]["iata"]
+        departure_airport = departure.get("airport") or {}
+        arrival_airport = arrival.get("airport") or {}
 
-        # Les heures locales servent aux blocs horaires.
-        departure_local = datetime.strptime(
-            departure["scheduledTime"]["local"],
-            "%Y-%m-%d %H:%M%z"
-        )
+        origin = departure_airport.get("iata")
+        destination = arrival_airport.get("iata")
 
-        arrival_local = datetime.strptime(
-            arrival["scheduledTime"]["local"],
-            "%Y-%m-%d %H:%M%z"
-        )
-
-        # La différence UTC donne la durée réelle planifiée,
-        # sans erreur liée aux fuseaux horaires.
-        departure_utc = datetime.strptime(
-            departure["scheduledTime"]["utc"],
-            "%Y-%m-%d %H:%MZ"
-        ).replace(tzinfo=timezone.utc)
-
-        arrival_utc = datetime.strptime(
-            arrival["scheduledTime"]["utc"],
-            "%Y-%m-%d %H:%MZ"
-        ).replace(tzinfo=timezone.utc)
-
-        flight_duration = (
-            arrival_utc - departure_utc
-        ).total_seconds() / 60
-
-        if flight_duration <= 0:
+        # On ne peut pas prédire sans les deux aéroports.
+        if not origin or not destination:
             raise HTTPException(
-                status_code=422,
-                detail="Durée de vol invalide."
+                422,
+                "Departure or arrival airport unavailable."
             )
 
-        origin_state = AIRPORT_STATES.get(origin)
-        destination_state = AIRPORT_STATES.get(destination)
+        # Informations horaires : valeurs de remplacement
+        # uniquement pour permettre une démonstration.
+        dep_time = departure.get("scheduledTime") or {}
+        arr_time = arrival.get("scheduledTime") or {}
 
-        origin_state = origin_state if origin_state else "UNKNOWN"
-        destination_state = destination_state if destination_state else "UNKNOWN"
+        dep_local = dep_time.get("local")
+        arr_local = arr_time.get("local")
+        dep_utc = dep_time.get("utc")
+        arr_utc = arr_time.get("utc")
 
-        # Distance : AeroDataBox fournit des kilomètres.
-        # Le dataset BTS utilise des miles.
-        distance_km = flight_data["greatCircleDistance"]["km"]
+        if dep_local:
+            departure_local = datetime.strptime(
+                dep_local, "%Y-%m-%d %H:%M%z"
+            )
+        else:
+            departure_local = datetime.now().astimezone()
+
+        if arr_local:
+            arrival_local = datetime.strptime(
+                arr_local, "%Y-%m-%d %H:%M%z"
+            )
+        else:
+            arrival_local = departure_local + timedelta(hours=2)
+
+        if dep_utc and arr_utc:
+            departure_utc = datetime.strptime(
+                dep_utc, "%Y-%m-%d %H:%MZ"
+            ).replace(tzinfo=timezone.utc)
+
+            arrival_utc = datetime.strptime(
+                arr_utc, "%Y-%m-%d %H:%MZ"
+            ).replace(tzinfo=timezone.utc)
+
+            flight_duration = (
+                arrival_utc - departure_utc
+            ).total_seconds() / 60
+        else:
+            flight_duration = 120
+
+        if flight_duration <= 0:
+            flight_duration = 120
+
+        origin_state = AIRPORT_STATES.get(origin) or "UNKNOWN"
+        destination_state = AIRPORT_STATES.get(destination) or "UNKNOWN"
+
+        distance_data = flight_data.get("greatCircleDistance") or {}
+        distance_km = distance_data.get("km")
+        distance_available = distance_km is not None
+
+        if distance_km is None:
+            distance_km = 500
+
         distance_miles = distance_km * 0.621371
 
-        # Variables cycliques.
-        month = departure_local.month
-        day_of_week = departure_local.weekday()
+        month_angle = 2 * pi * (departure_local.month - 1) / 12
+        weekday_angle = 2 * pi * departure_local.weekday() / 7
 
-        month_angle = 2 * pi * (month - 1) / 12
-        weekday_angle = 2 * pi * day_of_week / 7
-
-        arrival_minutes = (
-            arrival_local.hour * 60 + arrival_local.minute
-        )
-
+        arrival_minutes = arrival_local.hour * 60 + arrival_local.minute
         arrival_angle = 2 * pi * arrival_minutes / 1440
 
-        # Construction des 15 variables.
         input_data = {
             "Origin": origin,
             "Dest": destination,
-
             "CRSElapsedTime": flight_duration,
             "Distance": distance_miles,
-
             "OriginState": origin_state,
             "DestState": destination_state,
-
             "DepTimeBlk": get_time_block(departure_local),
             "ArrTimeBlk": get_time_block(arrival_local),
-
             "DayofMonth": departure_local.day,
-
             "Month_sin": sin(month_angle),
             "Month_cos": cos(month_angle),
-
             "DayOfWeek_sin": sin(weekday_angle),
             "DayOfWeek_cos": cos(weekday_angle),
-
             "ArrTime_sin": sin(arrival_angle),
             "ArrTime_cos": cos(arrival_angle)
         }
@@ -316,12 +308,15 @@ def predict_by_number(flight: FlightNumberInput):
 
         prediction, delay_probability = encode_and_predict(input_df)
 
+        airline_data = flight_data.get("airline") or {}
+        airline_name = airline_data.get("name") or "Unavailable"
+
         return {
             "flight": flight_number,
-            "airline": flight_data.get("airline", {}).get("name"),
+            "airline": airline_name,
             "origin": origin,
             "destination": destination,
-            "distance_km": round(distance_km, 2),
+            "distance_km": round(distance_km, 2) if distance_available else None,
             "scheduled_duration_minutes": round(flight_duration, 2),
             "prediction": prediction,
             "result": (
@@ -330,7 +325,12 @@ def predict_by_number(flight: FlightNumberInput):
                 else "Vol probablement à l'heure"
             ),
             "delay_probability": round(delay_probability, 4),
-            "model_source": model_source
+            "model_source": model_source,
+            "data_warning": (
+                "Some flight information was estimated."
+                if not all([dep_local, arr_local, dep_utc, arr_utc, distance_available])
+                else None
+            )
         }
 
     except HTTPException:
@@ -339,11 +339,11 @@ def predict_by_number(flight: FlightNumberInput):
     except requests.exceptions.RequestException as e:
         raise HTTPException(
             status_code=502,
-            detail=f"Erreur de communication avec AeroDataBox : {str(e)}"
+            detail=f"AeroDataBox communication error: {str(e)}"
         )
 
     except Exception as e:
         raise HTTPException(
             status_code=500,
-            detail=f"Erreur lors de la prédiction : {str(e)}"
+            detail=f"Prediction error: {str(e)}"
         )

@@ -73,10 +73,43 @@
 
         .form-card h2 { margin-bottom: 22px; }
 
-        .flight-inputs {
+        .bulk-input {
+            width: 100%;
+            min-height: 170px;
+            padding: 14px;
+            border: 1px solid var(--input-border);
+            border-radius: 8px;
+            background: var(--card-bg);
+            color: var(--text);
+            font: 15px/1.55 Arial, sans-serif;
+            resize: vertical;
+        }
+        .bulk-input:focus { outline: none; border-color: #087eaa; }
+        .upload-row {
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            flex-wrap: wrap;
             gap: 12px;
+            margin-top: 14px;
+        }
+        .file-label {
+            display: inline-block;
+            padding: 10px 15px;
+            border-radius: 7px;
+            background: #e8f4fa;
+            color: #087eaa;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .file-label:hover { background: #d6edf7; }
+        #csvFile { display: none; }
+        .file-name { color: var(--muted); font-size: 13px; }
+        .help-text {
+            color: #8491a3;
+            font-size: 13px;
+            margin-top: 12px;
+            line-height: 1.5;
         }
 
         .flight-row {
@@ -364,22 +397,24 @@
         <h2 data-i18n="flightInfo">Flight Information</h2>
 
         <form id="flightForm">
-            <div class="flight-inputs" id="flightInputs">
-                <div class="flight-row">
-                    <label>Flight 1</label>
-                    <input
-                        type="text"
-                        placeholder="e.g. AS2223"
-                        maxlength="15"
-                        required
-                    >
-                </div>
+            <label for="flightNumbersInput" style="display:block;font-weight:bold;margin-bottom:9px;" data-i18n="pasteLabel">
+                Paste flight numbers
+            </label>
+            <textarea
+                id="flightNumbersInput"
+                class="bulk-input"
+                placeholder="MQ3910&#10;MQ4010&#10;MQ3945"
+                spellcheck="false"
+            ></textarea>
+
+            <div class="upload-row">
+                <label for="csvFile" class="file-label" data-i18n="uploadLabel">Import CSV or TXT</label>
+                <input type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain">
+                <span class="file-name" id="fileName" data-i18n="noFile">No file selected</span>
             </div>
 
-            <button type="button" class="add-button" id="addButton">+ Add another flight</button>
-
-            <p class="help-text">
-                <span data-i18n="help">You can analyze up to 5 flights at once.</span>
+            <p class="help-text" data-i18n="help">
+                One flight number per line, or import a CSV/TXT file. CSV column: flight_number. Maximum 50 flights per analysis.
             </p>
 
             <button type="submit" class="submit-button" id="predictButton">
@@ -429,8 +464,68 @@
 
 <script>
     const words = {
-      en:{pageTitle:"Flight Intelligence",intro1:"Predict flight delays using artificial intelligence.",intro2:"Get insights before your journey begins.",flightInfo:"Flight Information",analyzed:"Flights analyzed",delayedRisk:"Delayed risk",onTimeRisk:"On-time risk",averageRisk:"Average delay risk",chartTitle:"Flight Risk Comparison",predictions:"Individual Predictions",help:"You can analyze up to 5 flights at once.",footer:"Volarus © 2026 — AI Flight Delay Prediction",add:"+ Add another flight",max:"Maximum of 5 flights reached",predict:"Predict Flight Delays",analyzing:"Analyzing flights...",retrieving:"Retrieving flight information...",delayed:"DELAYED",ontime:"ON TIME",unknown:"Unknown airline",remove:"Remove flight",missing:"Please enter a flight number in every field.",duplicate:"Please remove duplicate flight numbers.",failed:"Prediction failed.",unexpected:"Unexpected error",dark:"Dark mode",light:"Light mode",flight:"Flight"},
-      fr:{pageTitle:"Intelligence des vols",intro1:"Prédisez les retards de vol grâce à l’intelligence artificielle.",intro2:"Obtenez des informations avant votre départ.",flightInfo:"Informations sur les vols",analyzed:"Vols analysés",delayedRisk:"Risque de retard",onTimeRisk:"Risque d’être à l’heure",averageRisk:"Risque moyen de retard",chartTitle:"Comparaison des risques par vol",predictions:"Prédictions individuelles",help:"Vous pouvez analyser jusqu’à 5 vols à la fois.",footer:"Volarus © 2026 — Prédiction des retards de vol par IA",add:"+ Ajouter un vol",max:"Maximum de 5 vols atteint",predict:"Prédire les retards",analyzing:"Analyse des vols...",retrieving:"Récupération des informations de vol...",delayed:"EN RETARD",ontime:"À L’HEURE",unknown:"Compagnie inconnue",remove:"Supprimer le vol",missing:"Veuillez saisir un numéro de vol dans chaque champ.",duplicate:"Veuillez supprimer les numéros de vol en double.",failed:"Échec de la prédiction.",unexpected:"Erreur inattendue",dark:"Mode sombre",light:"Mode clair",flight:"Vol"}
+      en:{
+        pageTitle:"Flight Intelligence",
+        intro1:"Predict flight delays using artificial intelligence.",
+        intro2:"Get insights before your journey begins.",
+        flightInfo:"Flight Information",
+        analyzed:"Flights analyzed",
+        delayedRisk:"Delayed risk",
+        onTimeRisk:"On-time risk",
+        averageRisk:"Average delay risk",
+        chartTitle:"Flight Risk Comparison",
+        predictions:"Individual Predictions",
+        help:"One flight number per line, or import a CSV/TXT file. CSV column: flight_number. Maximum 50 flights per analysis.",
+        footer:"Volarus © 2026 — AI Flight Delay Prediction",
+        predict:"Predict Flight Delays",
+        analyzing:"Analyzing flights...",
+        retrieving:"Retrieving flight information...",
+        delayed:"DELAYED",
+        ontime:"ON TIME",
+        unknown:"Unknown airline",
+        failed:"Prediction failed.",
+        unexpected:"Unexpected error",
+        dark:"Dark mode",
+        light:"Light mode",
+        pasteLabel:"Paste flight numbers",
+        uploadLabel:"Import CSV or TXT",
+        noFile:"No file selected",
+        fileLoaded:"File loaded",
+        empty:"Please enter or import at least one flight number.",
+        tooMany:"Maximum 50 flights per analysis.",
+        duplicate:"Duplicate flight numbers were removed."
+      },
+      fr:{
+        pageTitle:"Intelligence des vols",
+        intro1:"Prédisez les retards de vol grâce à l’intelligence artificielle.",
+        intro2:"Obtenez des informations avant votre départ.",
+        flightInfo:"Informations sur les vols",
+        analyzed:"Vols analysés",
+        delayedRisk:"Risque de retard",
+        onTimeRisk:"Risque d’être à l’heure",
+        averageRisk:"Risque moyen de retard",
+        chartTitle:"Comparaison des risques par vol",
+        predictions:"Prédictions individuelles",
+        help:"Un numéro de vol par ligne, ou importez un fichier CSV/TXT. Colonne CSV : flight_number. Maximum de 50 vols par analyse.",
+        footer:"Volarus © 2026 — Prédiction des retards de vol par IA",
+        predict:"Prédire les retards",
+        analyzing:"Analyse des vols...",
+        retrieving:"Récupération des informations de vol...",
+        delayed:"EN RETARD",
+        ontime:"À L’HEURE",
+        unknown:"Compagnie inconnue",
+        failed:"Échec de la prédiction.",
+        unexpected:"Erreur inattendue",
+        dark:"Mode sombre",
+        light:"Mode clair",
+        pasteLabel:"Coller les numéros de vol",
+        uploadLabel:"Importer un fichier CSV ou TXT",
+        noFile:"Aucun fichier sélectionné",
+        fileLoaded:"Fichier chargé",
+        empty:"Veuillez saisir ou importer au moins un numéro de vol.",
+        tooMany:"Maximum de 50 vols par analyse.",
+        duplicate:"Les numéros de vol en double ont été supprimés."
+      }
     };
     let lang = localStorage.getItem("volarus-language") || "en";
     const languageButton = document.getElementById("languageButton");
@@ -442,7 +537,6 @@
       document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = t(el.dataset.i18n));
       languageButton.textContent = lang.toUpperCase();
       themeButtonText.textContent = document.body.classList.contains("dark-mode") ? t("light") : t("dark");
-      updateFlightRows();
     }
     languageButton.addEventListener("click", () => {
       lang = lang === "fr" ? "en" : "fr";
@@ -458,66 +552,78 @@
     themeButton.addEventListener("click", () => setTheme(!document.body.classList.contains("dark-mode")));
 
     const form = document.getElementById("flightForm");
-    const flightInputs = document.getElementById("flightInputs");
-    const addButton = document.getElementById("addButton");
+    const flightNumbersInput = document.getElementById("flightNumbersInput");
+    const csvFile = document.getElementById("csvFile");
+    const fileName = document.getElementById("fileName");
     const predictButton = document.getElementById("predictButton");
     const resultsSection = document.getElementById("resultsSection");
     const resultsList = document.getElementById("resultsList");
 
-    // Met à jour les numéros et limite le formulaire à 5 vols.
-    function updateFlightRows() {
-        const rows = flightInputs.querySelectorAll(".flight-row");
+    // Parse les lignes CSV en respectant les champs entre guillemets.
+    function parseCsvLine(line) {
+        const values = [];
+        let value = "";
+        let quoted = false;
 
-        rows.forEach((row, index) => {
-            row.querySelector("label").textContent = `${t("flight")} ${index + 1}`;
-
-            const removeButton = row.querySelector(".remove-button");
-            if (removeButton) {
-                removeButton.disabled = rows.length === 1;
+        for (let i = 0; i < line.length; i++) {
+            const char = line[i];
+            if (char === '"' && line[i + 1] === '"' && quoted) {
+                value += '"';
+                i++;
+            } else if (char === '"') {
+                quoted = !quoted;
+            } else if (char === "," && !quoted) {
+                values.push(value.trim());
+                value = "";
+            } else {
+                value += char;
             }
-        });
-
-        addButton.disabled = rows.length >= 5;
-        addButton.textContent = rows.length >= 5 ? t("max") : t("add");
+        }
+        values.push(value.trim());
+        return values;
     }
 
-    // Crée une nouvelle ligne de numéro de vol.
-    function createFlightRow() {
-        const row = document.createElement("div");
-        row.className = "flight-row";
+    function extractFlightNumbers(content, isCsv = false) {
+        const lines = content.replace(/^\uFEFF/, "").split(/\r?\n/).filter(line => line.trim());
+        if (!lines.length) return [];
 
-        row.innerHTML = `
-            <label></label>
-            <input
-                type="text"
-                placeholder="e.g. MQ3594"
-                maxlength="15"
-                required
-            >
-            <button
-                type="button"
-                class="remove-button"
-                aria-label="Remove flight"
-            >×</button>
-        `;
+        if (isCsv) {
+            const rows = lines.map(parseCsvLine);
+            const headers = rows[0].map(value => value.trim().toLowerCase());
+            const headerIndex = headers.findIndex(value =>
+                ["flight_number", "flightnumber", "flight", "numero_vol", "numéro de vol"].includes(value)
+            );
+            const hasHeader = headerIndex >= 0;
+            const columnIndex = hasHeader ? headerIndex : 0;
+            const dataRows = hasHeader ? rows.slice(1) : rows;
+            return dataRows.map(row => row[columnIndex] || "");
+        }
 
-        row.querySelector(".remove-button").addEventListener("click", () => {
-            row.remove();
-            updateFlightRows();
-        });
-
-        return row;
+        return lines.flatMap(line => line.split(/[;,\t ]+/));
     }
 
-    // Bouton pour ajouter un vol.
-    addButton.addEventListener("click", () => {
-        const rows = flightInputs.querySelectorAll(".flight-row");
-        if (rows.length >= 5) return;
+    function normalizeFlightNumbers(values) {
+        return values
+            .map(value => String(value || "").trim().replace(/\s+/g, "").toUpperCase())
+            .filter(value => value && !["FLIGHT_NUMBER", "FLIGHTNUMBER", "FLIGHT", "NUMERO_VOL"].includes(value));
+    }
 
-        const row = createFlightRow();
-        flightInputs.appendChild(row);
-        updateFlightRows();
-        row.querySelector("input").focus();
+    csvFile.addEventListener("change", async () => {
+        const file = csvFile.files[0];
+        if (!file) {
+            fileName.textContent = t("noFile");
+            return;
+        }
+
+        try {
+            const content = await file.text();
+            const isCsv = file.name.toLowerCase().endsWith(".csv");
+            const numbers = normalizeFlightNumbers(extractFlightNumbers(content, isCsv));
+            flightNumbersInput.value = numbers.join("\n");
+            fileName.textContent = `${file.name} — ${numbers.length} ${t("fileLoaded")}`;
+        } catch (error) {
+            alert(`${t("unexpected")}: ${error.message}`);
+        }
     });
 
     // Construit une carte d'erreur.
@@ -636,74 +742,66 @@
     });
 }
 
-    // FONCTION DE SOUMISSION : envoie chaque numéro de vol à l'API.
+    // Envoie les vols à l'API par petits groupes pour limiter la charge.
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const inputs = flightInputs.querySelectorAll('input[type="text"]');
-
-        const flightNumbers = Array.from(inputs).map(input =>
-            input.value.trim().replace(/\s+/g, "").toUpperCase()
+        const flightNumbers = normalizeFlightNumbers(
+            extractFlightNumbers(flightNumbersInput.value, false)
         );
 
-        if (flightNumbers.some(number => !number)) {
-            alert(t("missing"));
+        if (!flightNumbers.length) {
+            alert(t("empty"));
             return;
         }
 
-        if (new Set(flightNumbers).size !== flightNumbers.length) {
-            alert(t("duplicate"));
+        if (flightNumbers.length > 50) {
+            alert(t("tooMany"));
             return;
+        }
+
+        const uniqueNumbers = [...new Set(flightNumbers)];
+        if (uniqueNumbers.length !== flightNumbers.length) {
+            alert(t("duplicate"));
         }
 
         predictButton.disabled = true;
-        addButton.disabled = true;
         predictButton.textContent = t("analyzing");
-
         resultsSection.style.display = "block";
-        resultsList.replaceChildren(
-            document.createTextNode(t("retrieving"))
-        );
+        resultsList.replaceChildren(document.createTextNode(t("retrieving")));
 
         try {
-            // Les recherches sont lancées en parallèle.
-            const results = await Promise.all(
-                flightNumbers.map(async (flightNumber) => {
+            const results = [];
+
+            // Trois appels simultanés à la fois pour éviter de surcharger RapidAPI.
+            for (let i = 0; i < uniqueNumbers.length; i += 3) {
+                const batch = uniqueNumbers.slice(i, i + 3);
+                const batchResults = await Promise.all(batch.map(async (flightNumber) => {
                     try {
                         const response = await fetch("/predict-by-number", {
                             method: "POST",
-                            headers: {
-                                "Content-Type": "application/json"
-                            },
-                            body: JSON.stringify({
-                                flight_number: flightNumber
-                            })
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ flight_number: flightNumber })
                         });
 
                         const data = await response.json();
-
                         if (!response.ok) {
-                            throw new Error(
-                                data.detail || t("failed")
-                            );
+                            throw new Error(data.detail || t("failed"));
                         }
 
-                        return {
-                            success: true,
-                            data: data
-                        };
-
+                        return { success: true, data };
                     } catch (error) {
                         return {
                             success: false,
-                            flightNumber: flightNumber,
+                            flightNumber,
                             message: error.message
                         };
                     }
-                })
-            );
+                }));
 
-            // Affiche chaque résultat, même si un autre vol a échoué.
+                results.push(...batchResults);
+            }
+
             resultsList.replaceChildren();
             updateDashboard(results);
 
@@ -721,17 +819,15 @@
             resultsList.replaceChildren(
                 showError(`${t("unexpected")}: ${error.message}`)
             );
-
         } finally {
             predictButton.disabled = false;
             predictButton.textContent = t("predict");
-            updateFlightRows();
         }
     });
 
     setTheme(localStorage.getItem("volarus-dark-mode") === "true");
     applyLanguage();
-    updateFlightRows();
+    fileName.textContent = t("noFile");
 </script>
 
 </body>
