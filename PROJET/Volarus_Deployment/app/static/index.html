@@ -618,6 +618,8 @@
     const predictButton = document.getElementById("predictButton");
     const resultsSection = document.getElementById("resultsSection");
     const resultsList = document.getElementById("resultsList");
+    const sortResultsSelect = document.getElementById("sortResults");
+    let latestResults = [];
     const manualModeButton = document.getElementById("manualModeButton");
     const fileModeButton = document.getElementById("fileModeButton");
     const manualPanel = document.getElementById("manualPanel");
@@ -627,6 +629,9 @@
 
     function setInputMode(mode) {
         inputMode = mode;
+        if (mode === "manual") {
+            importedFlightNumbers = [];
+        }
         const manual = mode === "manual";
         manualPanel.classList.toggle("active", manual);
         filePanel.classList.toggle("active", !manual);
@@ -698,6 +703,7 @@
             const content = await file.text();
             const isCsv = file.name.toLowerCase().endsWith(".csv");
             const numbers = normalizeFlightNumbers(extractFlightNumbers(content, isCsv));
+            importedFlightNumbers = numbers;
             flightNumbersInput.value = numbers.join("\n");
             fileName.textContent = `${file.name} — ${numbers.length} ${t("fileLoaded")}`;
         } catch (error) {
