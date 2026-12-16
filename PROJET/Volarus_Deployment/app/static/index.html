@@ -343,6 +343,27 @@
             font-weight: bold;
         }
 
+
+        .input-modes { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+        .mode-button {
+            padding:10px 14px; border:1px solid var(--input-border);
+            background:var(--soft-card); color:var(--text); border-radius:7px;
+            font-size:14px; font-weight:bold; cursor:pointer;
+        }
+        .mode-button.active { background:#087eaa; color:#fff; border-color:#087eaa; }
+        .input-panel { display:none; }
+        .input-panel.active { display:block; }
+        .upload-panel {
+            padding:18px; border:1px dashed var(--input-border);
+            border-radius:9px; background:var(--soft-bg);
+        }
+        .upload-panel .upload-row { margin-top:0; }
+        .upload-panel p { margin-top:12px; color:var(--muted); font-size:13px; }
+
+        .sort-row { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:10px; margin:4px 0 16px; }
+        .sort-row label { color:var(--muted); font-size:13px; font-weight:bold; }
+        .sort-row select { padding:9px 12px; border:1px solid var(--input-border); border-radius:7px; background:var(--card-bg); color:var(--text); font-size:13px; cursor:pointer; }
+
         .results-title {
             font-size: 17px;
             margin-bottom: 13px;
@@ -397,25 +418,36 @@
         <h2 data-i18n="flightInfo">Flight Information</h2>
 
         <form id="flightForm">
-            <label for="flightNumbersInput" style="display:block;font-weight:bold;margin-bottom:9px;" data-i18n="pasteLabel">
-                Paste flight numbers
-            </label>
-            <textarea
-                id="flightNumbersInput"
-                class="bulk-input"
-                placeholder="MQ3910&#10;MQ4010&#10;MQ3945"
-                spellcheck="false"
-            ></textarea>
-
-            <div class="upload-row">
-                <label for="csvFile" class="file-label" data-i18n="uploadLabel">Import CSV or TXT</label>
-                <input type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain">
-                <span class="file-name" id="fileName" data-i18n="noFile">No file selected</span>
+            <div class="input-modes">
+                <button type="button" class="mode-button active" id="manualModeButton" data-i18n="manualMode">✍️ Enter manually</button>
+                <button type="button" class="mode-button" id="fileModeButton" data-i18n="fileMode">📁 Select a file</button>
             </div>
 
-            <p class="help-text" data-i18n="help">
-                One flight number per line, or import a CSV/TXT file. CSV column: flight_number. Maximum 50 flights per analysis.
-            </p>
+            <div class="input-panel active" id="manualPanel">
+                <label for="flightNumbersInput" style="display:block;font-weight:bold;margin-bottom:9px;" data-i18n="pasteLabel">
+                    Paste flight numbers
+                </label>
+                <textarea
+                    id="flightNumbersInput"
+                    class="bulk-input"
+                    placeholder="MQ3910&#10;MQ4010&#10;MQ3945"
+                    spellcheck="false"
+                ></textarea>
+                <p class="help-text" data-i18n="manualHelp">Enter one flight number per line. Maximum 50 flights per analysis.</p>
+            </div>
+
+            <div class="input-panel" id="filePanel">
+                <div class="upload-panel">
+                    <div class="upload-row">
+                        <label for="csvFile" class="file-label" data-i18n="uploadLabel">Import CSV or TXT</label>
+                        <input type="file" id="csvFile" accept=".csv,.txt,text/csv,text/plain">
+                        <span class="file-name" id="fileName" data-i18n="noFile">No file selected</span>
+                    </div>
+                    <p data-i18n="fileHelp">Choose a CSV or TXT file containing flight numbers. CSV column: flight_number.</p>
+                </div>
+            </div>
+
+            <p class="help-text" data-i18n="help">Choose manual entry or upload a CSV/TXT file. Maximum 50 flights per analysis.</p>
 
             <button type="submit" class="submit-button" id="predictButton">
                 Predict Flight Delays
@@ -423,6 +455,16 @@
         </form>
 
         <section class="results-section" id="resultsSection">
+
+            <div class="sort-row">
+                <label for="sortResults" data-i18n="sortLabel">Sort results by</label>
+                <select id="sortResults">
+                    <option value="risk-desc" data-i18n="sortRiskHigh">Highest delay risk → Lowest</option>
+                    <option value="risk-asc" data-i18n="sortRiskLow">Lowest delay risk → Highest</option>
+                    <option value="distance-desc" data-i18n="sortDistanceHigh">Longest distance → Shortest</option>
+                    <option value="distance-asc" data-i18n="sortDistanceLow">Shortest distance → Longest</option>
+                </select>
+            </div>
 
             <h2>Risk Dashboard</h2>
 
@@ -487,6 +529,15 @@
         unexpected:"Unexpected error",
         dark:"Dark mode",
         light:"Light mode",
+        sortLabel:"Sort results by",
+        sortRiskHigh:"Highest delay risk → Lowest",
+        sortRiskLow:"Lowest delay risk → Highest",
+        sortDistanceHigh:"Longest distance → Shortest",
+        sortDistanceLow:"Shortest distance → Longest",
+        manualMode:"✍️ Enter manually",
+        fileMode:"📁 Select a file",
+        manualHelp:"Enter one flight number per line. Maximum 50 flights per analysis.",
+        fileHelp:"Choose a CSV or TXT file containing flight numbers. CSV column: flight_number.",
         pasteLabel:"Paste flight numbers",
         uploadLabel:"Import CSV or TXT",
         noFile:"No file selected",
@@ -518,6 +569,15 @@
         unexpected:"Erreur inattendue",
         dark:"Mode sombre",
         light:"Mode clair",
+        sortLabel:"Trier les résultats par",
+        sortRiskHigh:"Risque de retard : plus élevé → plus faible",
+        sortRiskLow:"Risque de retard : plus faible → plus élevé",
+        sortDistanceHigh:"Distance : plus longue → plus courte",
+        sortDistanceLow:"Distance : plus courte → plus longue",
+        manualMode:"✍️ Écrire les numéros",
+        fileMode:"📁 Choisir un fichier",
+        manualHelp:"Entrez un numéro de vol par ligne. Maximum de 50 vols par analyse.",
+        fileHelp:"Choisissez un fichier CSV ou TXT contenant les numéros de vol. Colonne CSV : flight_number.",
         pasteLabel:"Coller les numéros de vol",
         uploadLabel:"Importer un fichier CSV ou TXT",
         noFile:"Aucun fichier sélectionné",
@@ -558,6 +618,25 @@
     const predictButton = document.getElementById("predictButton");
     const resultsSection = document.getElementById("resultsSection");
     const resultsList = document.getElementById("resultsList");
+    const manualModeButton = document.getElementById("manualModeButton");
+    const fileModeButton = document.getElementById("fileModeButton");
+    const manualPanel = document.getElementById("manualPanel");
+    const filePanel = document.getElementById("filePanel");
+    let inputMode = "manual";
+    let importedFlightNumbers = [];
+
+    function setInputMode(mode) {
+        inputMode = mode;
+        const manual = mode === "manual";
+        manualPanel.classList.toggle("active", manual);
+        filePanel.classList.toggle("active", !manual);
+        manualModeButton.classList.toggle("active", manual);
+        fileModeButton.classList.toggle("active", !manual);
+    }
+
+    manualModeButton.addEventListener("click", () => setInputMode("manual"));
+    fileModeButton.addEventListener("click", () => setInputMode("file"));
+
 
     // Parse les lignes CSV en respectant les champs entre guillemets.
     function parseCsvLine(line) {
@@ -742,13 +821,45 @@
     });
 }
 
+
+    function sortFlightResults(results) {
+        const successful = results.filter(result => result.success);
+        const errors = results.filter(result => !result.success);
+        const mode = sortResultsSelect.value;
+        successful.sort((a, b) => {
+            const first = a.data, second = b.data;
+            if (mode === "risk-desc") return Number(second.delay_probability) - Number(first.delay_probability);
+            if (mode === "risk-asc") return Number(first.delay_probability) - Number(second.delay_probability);
+            if (mode === "distance-desc") return Number(second.distance_km) - Number(first.distance_km);
+            return Number(first.distance_km) - Number(second.distance_km);
+        });
+        return [...successful, ...errors];
+    }
+
+    function renderFlightResults() {
+        const sorted = sortFlightResults(latestResults);
+        resultsList.replaceChildren();
+        updateDashboard(sorted);
+        sorted.forEach(result => {
+            if (!result.success) {
+                resultsList.appendChild(showError(`${result.flightNumber}: ${result.message}`));
+            } else {
+                resultsList.appendChild(createSuccessCard(result.data));
+            }
+        });
+    }
+
+    sortResultsSelect.addEventListener("change", () => {
+        if (latestResults.length) renderFlightResults();
+    });
+
     // Envoie les vols à l'API par petits groupes pour limiter la charge.
     form.addEventListener("submit", async (event) => {
         event.preventDefault();
 
-        const flightNumbers = normalizeFlightNumbers(
-            extractFlightNumbers(flightNumbersInput.value, false)
-        );
+        const flightNumbers = inputMode === "file"
+            ? normalizeFlightNumbers(importedFlightNumbers)
+            : normalizeFlightNumbers(extractFlightNumbers(flightNumbersInput.value, false));
 
         if (!flightNumbers.length) {
             alert(t("empty"));
@@ -802,20 +913,10 @@
                 results.push(...batchResults);
             }
 
-            resultsList.replaceChildren();
-            updateDashboard(results);
+            latestResults = results;
+             renderFlightResults();
 
-            results.forEach(result => {
-                if (!result.success) {
-                    resultsList.appendChild(
-                        showError(`${result.flightNumber}: ${result.message}`)
-                    );
-                } else {
-                    resultsList.appendChild(createSuccessCard(result.data));
-                }
-            });
-
-        } catch (error) {
+         } catch (error) {
             resultsList.replaceChildren(
                 showError(`${t("unexpected")}: ${error.message}`)
             );
